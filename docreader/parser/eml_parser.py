@@ -2,11 +2,14 @@
 
 Public integration point: EMLParser(BaseParser).parse_into_text(content: bytes) -> Document.
 Supports regular RFC822/MIME mail and exported SMTP DATA / BDAT transcripts.
-Attachments are *listed*, not extracted or indexed.
+Attachments are listed in Markdown and returned separately for preview.
 """
 
 import codecs
 import re
+from collections import Counter
+from string import punctuation
+from uuid import uuid4
 from dataclasses import dataclass
 from email import policy
 from email.parser import BytesParser
@@ -14,7 +17,7 @@ from html import unescape
 from html.parser import HTMLParser
 from typing import List, Optional, Tuple
 
-from docreader.models.document import Document
+from docreader.models.document import Document, DocumentFile
 from docreader.parser.base_parser import BaseParser
 
 
@@ -288,7 +291,7 @@ def extract_body_with_warnings(msg) -> Tuple[str, List[str]]:
             part = None
         if part is not None and _is_body_part(part):
             ordered.append(part)
-    ordered.extend(part for part in msg.walk() if _is_body_part(part))
+    ordered.extend(part for part, related in _mail_parts(msg) if not related and _is_body_part(part))
 
     seen = set()
     plain = None
@@ -339,18 +342,80 @@ def extract_body(msg) -> str:
     return extract_body_with_warnings(msg)[0]
 
 
-def collect_named_files(msg):
-    attachments, inline_resources = [], []
-    for part in msg.walk():
-        if part.is_multipart():
-            continue
+def _mail_parts(part, related=False):
+    """Walk the outer MIME tree, marking non-root multipart/related parts."""
+    yield part, related
+    if (
+        part.get_content_maintype() != "multipart"
+        or part.get_content_disposition() == "attachment"
+        or part.get_filename()
+    ):
+        return
+    children = list(part.iter_parts())
+    if part.get_content_type() != "multipart/related" or not children:
+        for child in children:
+            yield from _mail_parts(child, related)
+        return
+
+    start = part.get_param("start")
+    root = next((child for child in children if start and child.get("Content-ID") == start), children[0])
+    for child in children:
+        yield from _mail_parts(child, related or child is not root)
+
+
+def _file_bytes(part) -> bytes | None:
+    try:
+        payload = part.get_payload(decode=True)
+        if any(type(defect).__name__.startswith("InvalidBase64") for defect in part.defects):
+            return None
+        if payload is None and part.get_content_type() == "message/rfc822":
+            messages = part.get_payload()
+            encoding = (part.get("Content-Transfer-Encoding") or "").lower()
+            if encoding in ("", "7bit", "8bit", "binary") and isinstance(messages, list) and len(messages) == 1:
+                return messages[0].as_bytes(policy=policy.SMTP)
+        return payload
+    except (LookupError, ValueError, UnicodeError, TypeError):
+        return None
+
+
+def collect_files(msg) -> List[DocumentFile]:
+    files = []
+    prefix = uuid4().hex
+    for position, (part, related) in enumerate(_mail_parts(msg), 1):
         disposition = part.get_content_disposition()
         filename = part.get_filename()
-        if disposition == "attachment":
-            attachments.append(str(filename or "（未命名附件）"))
-        elif filename:
-            inline_resources.append(str(filename))
-    return attachments, inline_resources
+        inline = disposition != "attachment"
+        if inline and not filename:
+            if part.get_content_maintype() == "multipart":
+                continue
+            if not related and (_is_body_part(part) or not (disposition == "inline" or part.get("Content-ID"))):
+                continue
+        fallback = "（未命名资源）" if inline else "（未命名附件）"
+        filename = _single_line(re.split(r"[/\\]", filename or "")[-1]) or fallback
+        files.append(DocumentFile(
+            part_id=f"{prefix}-{position}",
+            filename=filename,
+            mime_type=part.get_content_type(),
+            inline=inline,
+            data=_file_bytes(part),
+        ))
+    return files
+
+
+def _file_rows(files):
+    totals = Counter(file.filename for file in files)
+    seen = Counter()
+    for file in files:
+        name = "".join(
+            f"&#{ord(char)};" if char in punctuation and char not in "._-()" else char
+            for char in file.filename
+        )
+        seen[file.filename] += 1
+        label = f"{name}（{seen[file.filename]}）" if totals[file.filename] > 1 else name
+        if file.data is None:
+            yield f"- {label}（文件内容不可用）"
+        else:
+            yield f"- [{label}](eml-file://{file.part_id})"
 
 
 def _unique(items):
@@ -386,7 +451,9 @@ class EMLParser(BaseParser):
         cc = _single_line(msg.get("Cc"))
         date = _single_line(msg.get("Date"))
         body, body_warnings = extract_body_with_warnings(msg)
-        attachments, inline_resources = collect_named_files(msg)
+        files = collect_files(msg)
+        attachments = [file for file in files if not file.inline]
+        inline_resources = [file for file in files if file.inline]
         warnings = parse_warnings(msg, content, normalized.warnings + body_warnings)
 
         lines = [
@@ -397,14 +464,16 @@ class EMLParser(BaseParser):
             "- 日期：" + date,
             "", "## 正文", "", body,
         ]
+        if files:
+            lines += ["", "<!-- weknora:eml-files -->"]
         if attachments:
-            lines += ["", "## 附件列表（仅文件名，不索引内容）", ""]
-            lines.extend("- " + _single_line(name) for name in attachments)
+            lines += ["", "## 附件列表", ""]
+            lines.extend(_file_rows(attachments))
         if inline_resources:
-            lines += ["", "## 内嵌资源（仅文件名）", ""]
-            lines.extend("- " + _single_line(name) for name in inline_resources)
+            lines += ["", "## 内嵌资源", ""]
+            lines.extend(_file_rows(inline_resources))
         if warnings:
             lines += ["", "## 解析提醒", ""]
             lines.extend("- " + msg for msg in warnings)
-        return Document(content="\n".join(lines))
+        return Document(content="\n".join(lines), files=files)
 

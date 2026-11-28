@@ -59,6 +59,14 @@ class Chunk(BaseModel):
         return cls.from_dict(data, **kwargs)
 
 
+class DocumentFile(BaseModel):
+    part_id: str
+    filename: str
+    mime_type: str
+    inline: bool
+    data: bytes | None = None
+
+
 class Document(BaseModel):
     """Document including document content, document metadata."""
 
@@ -69,6 +77,7 @@ class Document(BaseModel):
         default_factory=dict, description="Images in the document"
     )
 
+    files: List[DocumentFile] = Field(default_factory=list)
     chunks: List[Chunk] = Field(default_factory=list, description="document chunks")
     source_blocks: List[Dict[str, Any]] = Field(
         default_factory=list,

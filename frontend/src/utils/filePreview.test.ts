@@ -19,6 +19,13 @@ test('resolveFilePreviewExt prefers explicit type and strips a leading dot', () 
   assert.equal(resolveFilePreviewExt('noext', ''), '')
 })
 
+test('document attachments use MIME when the filename has no known extension', () => {
+  assert.equal(resolveFilePreviewExt('AttachedImage', 'image/png'), 'png')
+  assert.equal(resolveFilePreviewExt('报告.docx', 'application/octet-stream'), 'docx')
+  assert.equal(resolveFilePreviewExt('report', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'), 'docx')
+  assert.equal(resolveFilePreviewExt('unknown.bin', 'application/octet-stream'), 'bin')
+})
+
 test('resolvePreviewKind covers office, tables, html, media, and code', () => {
   assert.equal(resolvePreviewKind('html'), 'html')
   assert.equal(resolvePreviewKind('htm'), 'html')

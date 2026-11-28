@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"path/filepath"
 	"strings"
 
 	"github.com/Tencent/WeKnora/internal/types"
@@ -17,6 +18,7 @@ type FileAccess struct {
 	OwnerTenantID    uint64
 	Path             string
 	Filename         string
+	PreviewMimeType  string
 	StorageBackendID string
 }
 
@@ -46,6 +48,9 @@ func resolveFile(
 	if resource != nil {
 		file.OwnerTenantID = resource.TenantID
 		file.StorageBackendID = resource.StorageBackendID
+		if resource.Kind == types.ResourceKindDocumentAttachment {
+			file.PreviewMimeType = resource.MimeType
+		}
 		if strings.TrimSpace(resource.OriginalName) != "" {
 			file.Filename = resource.OriginalName
 		}
@@ -201,6 +206,9 @@ func AuthorizeMessageFile(ctx context.Context, message *types.Message, reference
 	if err != nil {
 		return FileAccess{}, err
 	}
+	if isDocumentAttachment(file, resource) {
+		return FileAccess{}, ErrForbidden
+	}
 	owner := message.AgentTenantID
 	if resource != nil {
 		owner = resource.TenantID
@@ -262,6 +270,11 @@ func AuthorizeMessageFile(ctx context.Context, message *types.Message, reference
 	return file, nil
 }
 
+func isDocumentAttachment(file FileAccess, resource *types.StoredResource) bool {
+	return (resource != nil && resource.Kind == types.ResourceKindDocumentAttachment) ||
+		strings.EqualFold(filepath.Ext(file.Path), types.ResourceDocumentAttachmentExt)
+}
+
 // ResolveMessageArtifact selects a persisted artifact after session ownership
 // was checked. Session-owned output stays downloadable independently of the
 // agent; source-owned output still requires its current sharing permission.
@@ -284,6 +297,9 @@ func ResolveMessageArtifact(ctx context.Context, message *types.Message, index i
 	file, resource, err := resolveFile(ctx, catalog, artifact.URL)
 	if err != nil {
 		return FileAccess{}, err
+	}
+	if isDocumentAttachment(file, resource) {
+		return FileAccess{}, ErrForbidden
 	}
 	if (resource != nil && resource.TenantID == caller.TenantID) ||
 		(resource == nil && secutils.ValidateStoragePathTenant(file.Path, caller.TenantID) == nil) {

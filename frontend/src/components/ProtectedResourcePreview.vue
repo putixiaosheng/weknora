@@ -1,21 +1,38 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, shallowRef } from 'vue'
+import { onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import DocumentPreview from './document-preview.vue'
 import { RESOURCE_PREVIEW_EVENT, type LoadedProtectedFile } from '@/utils/protectedResource'
 
 const file = shallowRef<LoadedProtectedFile | null>(null)
 const visible = ref(false)
 const version = ref(0)
+let ownedURL: string | undefined
+function releaseOwnedURL() {
+  if (ownedURL) URL.revokeObjectURL(ownedURL)
+  ownedURL = undefined
+}
+
 function open(event: Event) {
-  const detail = (event as CustomEvent<LoadedProtectedFile>).detail
-  if (!detail || !(detail.blob instanceof Blob) || !detail.blobURL?.startsWith('blob:')) return
+  const detail = (event as CustomEvent<Omit<LoadedProtectedFile, 'blobURL'> & { blobURL?: string }>).detail
+  if (!detail || !(detail.blob instanceof Blob) || (detail.blobURL && !detail.blobURL.startsWith('blob:'))) return
   event.preventDefault()
-  file.value = detail
+  releaseOwnedURL()
+  if (!detail.blobURL) ownedURL = URL.createObjectURL(detail.blob)
+  file.value = { ...detail, blobURL: (detail.blobURL || ownedURL)! }
   version.value++
   visible.value = true
 }
 onMounted(() => window.addEventListener(RESOURCE_PREVIEW_EVENT, open))
-onUnmounted(() => window.removeEventListener(RESOURCE_PREVIEW_EVENT, open))
+watch(visible, (open) => {
+  if (!open) {
+    releaseOwnedURL()
+    file.value = null
+  }
+})
+onUnmounted(() => {
+  releaseOwnedURL()
+  window.removeEventListener(RESOURCE_PREVIEW_EVENT, open)
+})
 </script>
 
 <template>
@@ -43,5 +60,6 @@ onUnmounted(() => window.removeEventListener(RESOURCE_PREVIEW_EVENT, open))
   text-decoration: none;
 }
 .protected-resource-card::before { content: '↗'; margin-right: 12px; }
+button.protected-resource-card { cursor: pointer; font: inherit; }
 .protected-resource-card:hover { border-color: var(--td-brand-color); }
 </style>

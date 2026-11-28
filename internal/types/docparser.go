@@ -24,6 +24,7 @@ type ReadRequest struct {
 type ReadResult struct {
 	MarkdownContent string
 	ImageRefs       []ImageRef
+	Files           []DocumentFile
 	ImageDirPath    string
 	Metadata        map[string]string
 	Error           string
@@ -33,6 +34,15 @@ type ReadResult struct {
 	// the original file. Optional: engines that know no positions leave it
 	// empty.
 	SourceBlocks []SourceBlock
+}
+
+// DocumentFile is an attachment or inline resource available for preview.
+type DocumentFile struct {
+	PartID   string
+	Filename string
+	MimeType string
+	Inline   bool
+	Data     []byte // nil means the part could not be decoded
 }
 
 // ImageRef represents an image reference extracted from the document.

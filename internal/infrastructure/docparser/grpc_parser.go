@@ -208,6 +208,9 @@ func (p *GRPCDocumentReader) readStream(
 			continue
 		}
 
+		if file := frame.GetFile(); file != nil {
+			result.Files = append(result.Files, documentFileFromProto(file))
+		}
 		if img := frame.GetImage(); img != nil {
 			result.ImageRefs = append(result.ImageRefs, types.ImageRef{
 				Filename:    img.GetFilename(),
@@ -242,6 +245,9 @@ func (p *GRPCDocumentReader) readUnary(
 		Error:           resp.GetError(),
 		SourceBlocks:    sourceBlocksFromProto(resp.GetSourceBlocks()),
 	}
+	for _, file := range resp.GetFiles() {
+		result.Files = append(result.Files, documentFileFromProto(file))
+	}
 	if refs := resp.GetImageRefs(); len(refs) > 0 {
 		result.ImageRefs = make([]types.ImageRef, 0, len(refs))
 		for _, img := range refs {
@@ -255,6 +261,13 @@ func (p *GRPCDocumentReader) readUnary(
 		}
 	}
 	return result, nil
+}
+
+func documentFileFromProto(file *proto.DocumentFile) types.DocumentFile {
+	return types.DocumentFile{
+		PartID: file.GetPartId(), Filename: file.GetFilename(), MimeType: file.GetMimeType(),
+		Inline: file.GetInline(), Data: file.Data,
+	}
 }
 
 func (p *GRPCDocumentReader) ListEngines(ctx context.Context, overrides map[string]string) ([]types.ParserEngineInfo, error) {

@@ -23,6 +23,7 @@ type envelopeDocReaderServer struct {
 	pb.UnimplementedDocReaderServer
 	unary      bool
 	replyBytes int
+	files      []*pb.DocumentFile
 	calls      atomic.Int32
 }
 
@@ -35,7 +36,7 @@ func (s *envelopeDocReaderServer) text(req *pb.ReadRequest) string {
 
 func (s *envelopeDocReaderServer) Read(_ context.Context, req *pb.ReadRequest) (*pb.ReadResponse, error) {
 	s.calls.Add(1)
-	return &pb.ReadResponse{MarkdownContent: s.text(req)}, nil
+	return &pb.ReadResponse{MarkdownContent: s.text(req), Files: s.files}, nil
 }
 
 func (s *envelopeDocReaderServer) ReadStream(
@@ -45,9 +46,17 @@ func (s *envelopeDocReaderServer) ReadStream(
 	if s.unary {
 		return status.Error(codes.Unimplemented, "older DocReader")
 	}
-	return stream.Send(&pb.ReadStreamResponse{Payload: &pb.ReadStreamResponse_Meta{Meta: &pb.ReadStreamMeta{
+	if err := stream.Send(&pb.ReadStreamResponse{Payload: &pb.ReadStreamResponse_Meta{Meta: &pb.ReadStreamMeta{
 		MarkdownContent: s.text(req),
-	}}})
+	}}}); err != nil {
+		return err
+	}
+	for _, file := range s.files {
+		if err := stream.Send(&pb.ReadStreamResponse{Payload: &pb.ReadStreamResponse_File{File: file}}); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 func TestGRPCDocumentReaderFileEnvelope(t *testing.T) {
@@ -71,7 +80,11 @@ func TestGRPCDocumentReaderFileEnvelope(t *testing.T) {
 				server := grpc.NewServer(
 					grpc.MaxRecvMsgSize(getMaxMessageSize()), grpc.MaxSendMsgSize(getMaxMessageSize()),
 				)
-				remote := &envelopeDocReaderServer{unary: unary, replyBytes: tt.reply}
+				remote := &envelopeDocReaderServer{unary: unary, replyBytes: tt.reply, files: []*pb.DocumentFile{
+					{PartId: "img-1", Filename: "AttachedImage", MimeType: "image/png", Inline: true, Data: []byte{0x01}},
+					{PartId: "empty-2", Filename: "empty.txt", Data: []byte{}},
+					{PartId: "broken-3", Filename: "broken.txt"},
+				}}
 				pb.RegisterDocReaderServer(server, remote)
 				go func() { _ = server.Serve(listener) }()
 				t.Cleanup(func() { server.Stop(); _ = listener.Close() })
@@ -117,6 +130,12 @@ func TestGRPCDocumentReaderFileEnvelope(t *testing.T) {
 				}
 				if got == nil || got.MarkdownContent != want {
 					t.Fatal("request or response bytes changed")
+				}
+				if len(got.Files) != 3 || got.Files[0].PartID != "img-1" || got.Files[0].Filename != "AttachedImage" ||
+					got.Files[0].MimeType != "image/png" || !got.Files[0].Inline ||
+					len(got.Files[0].Data) != 1 || got.Files[0].Data[0] != 0x01 ||
+					got.Files[1].Data == nil || got.Files[2].Data != nil {
+					t.Fatalf("incorrect attachment transfer: %#v", got.Files)
 				}
 				wantCalls := int32(1)
 				if unary {

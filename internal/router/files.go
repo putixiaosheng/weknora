@@ -104,6 +104,10 @@ func resolveCatalogResource(
 	filePath string,
 	ownerTenantID uint64,
 ) (resolved string, isResource, ok bool) {
+	if strings.EqualFold(filepath.Ext(filePath), types.ResourceDocumentAttachmentExt) {
+		c.Status(http.StatusForbidden)
+		return "", false, false
+	}
 	if catalog == nil {
 		return filePath, false, true
 	}
@@ -115,7 +119,7 @@ func resolveCatalogResource(
 	if resource == nil {
 		return filePath, false, true
 	}
-	if resource.TenantID != ownerTenantID {
+	if resource.TenantID != ownerTenantID || resource.Kind == types.ResourceKindDocumentAttachment {
 		c.JSON(http.StatusForbidden, gin.H{"error": "forbidden: resource not accessible"})
 		return "", false, false
 	}
@@ -449,6 +453,9 @@ func serveAuthorizedFile(c *gin.Context, file access.FileAccess, tenants interfa
 	if err != nil {
 		c.Status(http.StatusNotFound)
 		return
+	}
+	if file.PreviewMimeType != "" {
+		c.Header("X-WeKnora-Preview-Mime", file.PreviewMimeType)
 	}
 	if err := filetransport.Serve(c.Writer, c.Request, reader, filetransport.Options{
 		Filename: file.Filename, CacheControl: "private, no-store",

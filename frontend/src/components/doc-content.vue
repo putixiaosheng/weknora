@@ -29,6 +29,7 @@ import DocumentPreview from '@/components/document-preview.vue';
 import DocumentFileIcon from '@/views/knowledge/components/DocumentFileIcon.vue';
 import KnowledgeProcessingTimeline from '@/components/knowledge-processing-timeline.vue';
 import { resolveKnowledgeDownloadFileName } from '@/views/knowledge/knowledgeDownloadFileName';
+import { DOCUMENT_ATTACHMENT_REF, loadDocumentAttachment, RESOURCE_PREVIEW_EVENT } from '@/utils/protectedResource';
 import { isKnownPreviewableExt, resolveFilePreviewExt } from '@/utils/filePreview';
 
 const { t } = useI18n();
@@ -538,6 +539,39 @@ const preprocessMathDelimiters = (rawText: string): string => {
     .replace(/\\\(([\s\S]*?)\\\)/g, '$$$1$$');
 };
 const renderer = new marked.Renderer();
+const renderLink = renderer.link;
+renderer.link = function (token) {
+  if (props.details?.file_type?.toLowerCase() === 'eml' && DOCUMENT_ATTACHMENT_REF.test(token.href)) {
+    const label = this.parser.parseInline(token.tokens);
+    return '<button type="button" class="protected-resource-card" data-protected-resource="'
+      + token.href + '">' + label + '</button>';
+  }
+  return renderLink.call(this, token);
+};
+
+let attachmentRequest: AbortController | undefined;
+watch(() => [props.visible, props.details?.id], () => attachmentRequest?.abort());
+onUnmounted(() => attachmentRequest?.abort());
+
+async function openDocumentAttachment(event: MouseEvent) {
+  const button = (event.target as Element | null)?.closest('button.protected-resource-card[data-protected-resource]');
+  const ref = button?.getAttribute('data-protected-resource');
+  const kbId = props.kbId || props.details?.knowledge_base_id;
+  if (!ref || !kbId || props.details?.file_type?.toLowerCase() !== 'eml') return;
+  attachmentRequest?.abort();
+  const controller = new AbortController();
+  attachmentRequest = controller;
+  try {
+    const file = await loadDocumentAttachment(ref, kbId, controller.signal);
+    if (!controller.signal.aborted) {
+      window.dispatchEvent(new CustomEvent(RESOURCE_PREVIEW_EVENT, { detail: file }));
+    }
+  } catch {
+    if (!controller.signal.aborted) MessagePlugin.error(t('preview.loadFailed'));
+  } finally {
+    if (attachmentRequest === controller) attachmentRequest = undefined;
+  }
+}
 const CHUNK_PAGE_SIZE = KNOWLEDGE_CHUNK_PAGE_SIZE;
 const chunkPage = ref(1);
 const loadedChunkPage = ref(1);
@@ -907,8 +941,17 @@ const bindMermaidClickEvents = () => {
 };
 
 // 安全地处理 Markdown 内容（使用 marked）
-const processMarkdown = (markdownText) => {
+const processMarkdown = (markdownText, splitAttachments = true) => {
   if (!markdownText || typeof markdownText !== 'string') return '';
+  if (splitAttachments && props.details?.file_type?.toLowerCase() === 'eml') {
+    const boundary = '<!-- weknora:eml-files -->';
+    const offset = markdownText.lastIndexOf(boundary);
+    if (offset >= 0) {
+      // An unclosed code fence or HTML block in the mail cannot consume the generated list.
+      return processMarkdown(markdownText.slice(0, offset), false)
+        + processMarkdown(markdownText.slice(offset + boundary.length), false);
+    }
+  }
 
   // 去除 Markdown 头部的 YAML Frontmatter（例如 --- title: xxx ---）
   let processedText = markdownText.replace(/^\s*---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
@@ -1654,7 +1697,7 @@ const handleChunkPageChange = (pageInfo: { current: number }) => {
         </div>
       </t-drawer>
 
-      <div ref="docMarkdownRoot" class="doc-markdown-root doc-drawer-body setting-drawer__body">
+      <div ref="docMarkdownRoot" @click="openDocumentAttachment" class="doc-markdown-root doc-drawer-body setting-drawer__body">
         <section v-if="details.id" class="setting-drawer__section">
           <h4 class="setting-drawer__section-title">{{ $t('knowledgeBase.detailSectionMeta') }}</h4>
           <div class="doc-detail-rows">

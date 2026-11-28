@@ -23,6 +23,7 @@ from docreader.parser.registry import registry
 from docreader.proto.docreader_pb2 import (
     ReadRequest,
     ReadResponse,
+    DocumentFile,
     ImageRef,
     ReadStreamMeta,
     ReadStreamResponse,
@@ -163,6 +164,19 @@ def _image_ref_from_streamed_data(ref_path: str, image_data: bytes) -> ImageRef:
     )
 
 
+def _document_files(document):
+    for file in document.files:
+        ref = DocumentFile(
+            part_id=file.part_id,
+            filename=to_valid_utf8_text(file.filename),
+            mime_type=file.mime_type,
+            inline=file.inline,
+        )
+        if file.data is not None:
+            ref.data = file.data
+        yield ref
+
+
 def _validate_file_content_size(content: bytes) -> None:
     if len(content) > CONFIG.grpc_max_file_size_mb:
         raise ValueError(
@@ -257,6 +271,7 @@ class DocReaderServicer(docreader_pb2_grpc.DocReaderServicer):
                 response = ReadResponse(
                     markdown_content=_c(result.content),
                     image_refs=image_refs,
+                    files=_document_files(result),
                     image_dir_path=image_dir,
                     metadata={k: _c(str(v)) for k, v in result.metadata.items()}
                     if result.metadata
@@ -362,6 +377,9 @@ class DocReaderServicer(docreader_pb2_grpc.DocReaderServicer):
                     yield ReadStreamResponse(image=ref)
                     sent += 1
 
+                for file in _document_files(result):
+                    yield ReadStreamResponse(file=file)
+
                 for image in parsed_stream.images:
                     yield ReadStreamResponse(
                         image=_image_ref_from_streamed_data(
@@ -370,7 +388,7 @@ class DocReaderServicer(docreader_pb2_grpc.DocReaderServicer):
                     )
                     sent += 1
             except Exception:
-                logger.exception("Error streaming images for %s", source_desc)
+                logger.exception("Error streaming document resources for %s", source_desc)
                 raise
             finally:
                 parsed_stream.close()

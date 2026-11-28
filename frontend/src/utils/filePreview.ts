@@ -240,11 +240,15 @@ export function resolveFilePreviewExt(fileName?: string, fileType?: string): str
     .trim()
     .replace(/^\./, '')
     .toLowerCase()
-  if (normalizedType) return normalizedType
+  if (normalizedType && !normalizedType.includes('/')) return normalizedType
+  const byMime = normalizedType.split(';')[0]?.trim()
+  const mimeExt = byMime && byMime !== 'application/octet-stream'
+    ? Object.keys(MIME_BY_EXT).find((ext) => MIME_BY_EXT[ext] === byMime && isKnownPreviewableExt(ext))
+    : undefined
   const name = String(fileName || '')
   const dot = name.lastIndexOf('.')
-  if (dot < 0 || dot === name.length - 1) return ''
-  return name.slice(dot + 1).toLowerCase()
+  const suffix = dot >= 0 ? name.slice(dot + 1).toLowerCase() : ''
+  return isKnownPreviewableExt(suffix) ? suffix : mimeExt || suffix
 }
 
 export function resolvePreviewKind(ext: string): FilePreviewKind {

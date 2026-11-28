@@ -196,6 +196,10 @@ func (s *resourceCatalog) Bind(ctx context.Context, reference, ownerType, ownerI
 	if relation == "" {
 		relation = "attachment"
 	}
+	if resource.Kind == types.ResourceKindDocumentAttachment &&
+		(ownerType != types.ResourceOwnerKnowledge || relation != types.ResourceRelationDocumentAttachment) {
+		return fmt.Errorf("document attachments require the document attachment binding")
+	}
 	return s.repo.CreateBinding(ctx, &types.ResourceBinding{
 		ResourceID: resource.ID,
 		TenantID:   resource.TenantID,
@@ -276,6 +280,19 @@ func (s *resourceCatalog) Release(
 func (s *resourceCatalog) ListReferencesByOwner(
 	ctx context.Context, ownerType string, ownerIDs ...string,
 ) ([]string, error) {
+	return s.listReferencesByOwner(ctx, ownerType, ownerIDs, []string{
+		types.ResourceRelationAttachment, types.ResourceRelationExtractedImage, types.ResourceRelationDocumentAttachment,
+	})
+}
+
+func (s *resourceCatalog) ListDocumentAttachmentReferences(ctx context.Context, knowledgeID string) ([]string, error) {
+	return s.listReferencesByOwner(ctx, types.ResourceOwnerKnowledge, []string{knowledgeID},
+		[]string{types.ResourceRelationDocumentAttachment})
+}
+
+func (s *resourceCatalog) listReferencesByOwner(
+	ctx context.Context, ownerType string, ownerIDs, relations []string,
+) ([]string, error) {
 	ids := make([]string, 0, len(ownerIDs))
 	for _, id := range ownerIDs {
 		if strings.TrimSpace(id) != "" {
@@ -285,10 +302,7 @@ func (s *resourceCatalog) ListReferencesByOwner(
 	if strings.TrimSpace(ownerType) == "" || len(ids) == 0 {
 		return nil, nil
 	}
-	handles, err := s.repo.ListHandlesByOwner(ctx, ownerType, ids, []string{
-		types.ResourceRelationAttachment,
-		types.ResourceRelationExtractedImage,
-	})
+	handles, err := s.repo.ListHandlesByOwner(ctx, ownerType, ids, relations)
 	if err != nil {
 		return nil, err
 	}
@@ -317,6 +331,9 @@ func (s *resourceCatalog) CreateAccessGrant(ctx context.Context, reference strin
 	resource, err := s.Resolve(ctx, reference)
 	if err != nil {
 		return "", err
+	}
+	if resource.Kind == types.ResourceKindDocumentAttachment {
+		return "", fmt.Errorf("document attachments require knowledge-base access")
 	}
 	if ttl <= 0 {
 		ttl = defaultResourceGrantTTL

@@ -79,6 +79,20 @@ class ImageRef(_message.Message):
     image_data: bytes
     def __init__(self, filename: _Optional[str] = ..., original_ref: _Optional[str] = ..., mime_type: _Optional[str] = ..., storage_key: _Optional[str] = ..., image_data: _Optional[bytes] = ...) -> None: ...
 
+class DocumentFile(_message.Message):
+    __slots__ = ("part_id", "filename", "mime_type", "inline", "data")
+    PART_ID_FIELD_NUMBER: _ClassVar[int]
+    FILENAME_FIELD_NUMBER: _ClassVar[int]
+    MIME_TYPE_FIELD_NUMBER: _ClassVar[int]
+    INLINE_FIELD_NUMBER: _ClassVar[int]
+    DATA_FIELD_NUMBER: _ClassVar[int]
+    part_id: str
+    filename: str
+    mime_type: str
+    inline: bool
+    data: bytes
+    def __init__(self, part_id: _Optional[str] = ..., filename: _Optional[str] = ..., mime_type: _Optional[str] = ..., inline: bool = ..., data: _Optional[bytes] = ...) -> None: ...
+
 class SourceBlock(_message.Message):
     __slots__ = ("start", "end", "locator_json")
     START_FIELD_NUMBER: _ClassVar[int]
@@ -90,7 +104,7 @@ class SourceBlock(_message.Message):
     def __init__(self, start: _Optional[int] = ..., end: _Optional[int] = ..., locator_json: _Optional[str] = ...) -> None: ...
 
 class ReadResponse(_message.Message):
-    __slots__ = ("markdown_content", "image_refs", "image_dir_path", "metadata", "error", "source_blocks")
+    __slots__ = ("markdown_content", "image_refs", "image_dir_path", "metadata", "error", "source_blocks", "files")
     class MetadataEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -104,13 +118,15 @@ class ReadResponse(_message.Message):
     METADATA_FIELD_NUMBER: _ClassVar[int]
     ERROR_FIELD_NUMBER: _ClassVar[int]
     SOURCE_BLOCKS_FIELD_NUMBER: _ClassVar[int]
+    FILES_FIELD_NUMBER: _ClassVar[int]
     markdown_content: str
     image_refs: _containers.RepeatedCompositeFieldContainer[ImageRef]
     image_dir_path: str
     metadata: _containers.ScalarMap[str, str]
     error: str
     source_blocks: _containers.RepeatedCompositeFieldContainer[SourceBlock]
-    def __init__(self, markdown_content: _Optional[str] = ..., image_refs: _Optional[_Iterable[_Union[ImageRef, _Mapping]]] = ..., image_dir_path: _Optional[str] = ..., metadata: _Optional[_Mapping[str, str]] = ..., error: _Optional[str] = ..., source_blocks: _Optional[_Iterable[_Union[SourceBlock, _Mapping]]] = ...) -> None: ...
+    files: _containers.RepeatedCompositeFieldContainer[DocumentFile]
+    def __init__(self, markdown_content: _Optional[str] = ..., image_refs: _Optional[_Iterable[_Union[ImageRef, _Mapping]]] = ..., image_dir_path: _Optional[str] = ..., metadata: _Optional[_Mapping[str, str]] = ..., error: _Optional[str] = ..., source_blocks: _Optional[_Iterable[_Union[SourceBlock, _Mapping]]] = ..., files: _Optional[_Iterable[_Union[DocumentFile, _Mapping]]] = ...) -> None: ...
 
 class ReadStreamMeta(_message.Message):
     __slots__ = ("markdown_content", "image_dir_path", "metadata", "error", "image_count", "source_blocks")
@@ -136,12 +152,14 @@ class ReadStreamMeta(_message.Message):
     def __init__(self, markdown_content: _Optional[str] = ..., image_dir_path: _Optional[str] = ..., metadata: _Optional[_Mapping[str, str]] = ..., error: _Optional[str] = ..., image_count: _Optional[int] = ..., source_blocks: _Optional[_Iterable[_Union[SourceBlock, _Mapping]]] = ...) -> None: ...
 
 class ReadStreamResponse(_message.Message):
-    __slots__ = ("meta", "image")
+    __slots__ = ("meta", "image", "file")
     META_FIELD_NUMBER: _ClassVar[int]
     IMAGE_FIELD_NUMBER: _ClassVar[int]
+    FILE_FIELD_NUMBER: _ClassVar[int]
     meta: ReadStreamMeta
     image: ImageRef
-    def __init__(self, meta: _Optional[_Union[ReadStreamMeta, _Mapping]] = ..., image: _Optional[_Union[ImageRef, _Mapping]] = ...) -> None: ...
+    file: DocumentFile
+    def __init__(self, meta: _Optional[_Union[ReadStreamMeta, _Mapping]] = ..., image: _Optional[_Union[ImageRef, _Mapping]] = ..., file: _Optional[_Union[DocumentFile, _Mapping]] = ...) -> None: ...
 
 class ListEnginesRequest(_message.Message):
     __slots__ = ("config_overrides",)

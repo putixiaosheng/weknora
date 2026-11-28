@@ -14,6 +14,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
+
 	"github.com/Tencent/WeKnora/internal/types"
 	"github.com/Tencent/WeKnora/internal/types/interfaces"
 )
@@ -84,6 +86,15 @@ func (s *resourceCatalogFileService) register(
 	contentHash string,
 ) (string, error) {
 	kind, mimeType := resourceKind(name)
+	return s.registerWithMetadata(ctx, physical, tenantID, interfaces.ResourceRegistration{
+		Kind: kind, MimeType: mimeType, OriginalName: filepath.Base(name),
+		Size: size, ContentHash: contentHash, Temporary: temporary,
+	})
+}
+
+func (s *resourceCatalogFileService) registerWithMetadata(
+	ctx context.Context, physical string, tenantID uint64, meta interfaces.ResourceRegistration,
+) (string, error) {
 	register := s.catalog.Register
 	if s.global {
 		registrar, ok := s.catalog.(interfaces.GlobalResourceRegistrar)
@@ -93,14 +104,7 @@ func (s *resourceCatalogFileService) register(
 		}
 		register = registrar.RegisterGlobal
 	}
-	ref, err := register(ctx, tenantID, physical, interfaces.ResourceRegistration{
-		Kind:         kind,
-		MimeType:     mimeType,
-		OriginalName: filepath.Base(name),
-		Size:         size,
-		ContentHash:  contentHash,
-		Temporary:    temporary,
-	})
+	ref, err := register(ctx, tenantID, physical, meta)
 	if err != nil {
 		_ = s.inner.DeleteFile(ctx, physical)
 		return "", fmt.Errorf("register stored resource: %w", err)
@@ -186,6 +190,30 @@ func (s *resourceCatalogFileService) SaveBytes(
 	return s.register(ctx, physical, tenantID, fileName, int64(len(data)), temp, contentHash)
 }
 
+// SaveDocumentAttachment uses a distinct storage object per MIME part so the
+// original filename and KB binding are independent of image deduplication.
+func (s *resourceCatalogFileService) SaveDocumentAttachment(
+	ctx context.Context, tenantID uint64, knowledgeID string, file types.DocumentFile,
+) (string, error) {
+	physical, err := s.inner.SaveBytes(ctx, file.Data, tenantID, uuid.NewString()+types.ResourceDocumentAttachmentExt, false)
+	if err != nil {
+		return "", err
+	}
+	mediaType, _, _ := mime.ParseMediaType(file.MimeType)
+	ref, err := s.registerWithMetadata(ctx, physical, tenantID, interfaces.ResourceRegistration{
+		Kind: types.ResourceKindDocumentAttachment, MimeType: mediaType,
+		OriginalName: file.Filename, Size: int64(len(file.Data)),
+	})
+	if err != nil {
+		return "", err
+	}
+	if err := s.catalog.Bind(ctx, ref, types.ResourceOwnerKnowledge, knowledgeID, types.ResourceRelationDocumentAttachment); err != nil {
+		_ = s.DeleteFile(ctx, ref)
+		return "", fmt.Errorf("bind document attachment: %w", err)
+	}
+	return ref, nil
+}
+
 func (s *resourceCatalogFileService) resolve(ctx context.Context, value string) (string, bool, error) {
 	physical, resource, err := s.catalog.ResolvePath(ctx, value)
 	return physical, resource != nil, err
@@ -203,6 +231,9 @@ func (s *resourceCatalogFileService) GetFileURL(ctx context.Context, filePath st
 	physical, isResource, err := s.resolve(ctx, filePath)
 	if err != nil {
 		return "", err
+	}
+	if strings.EqualFold(filepath.Ext(physical), types.ResourceDocumentAttachmentExt) {
+		return "", fmt.Errorf("document attachments require knowledge-base access")
 	}
 	if isResource && s.externalURL != "" {
 		token, grantErr := s.catalog.CreateAccessGrant(ctx, filePath, 2*time.Hour)

@@ -216,8 +216,9 @@ type ProcessChunksOptions struct {
 	// ParentChunks holds parent chunk data when parent-child chunking is enabled.
 	// When set, the chunks passed to processChunks are child chunks, and each
 	// child's ParentIndex references an entry in this slice.
-	ParentChunks []types.ParsedParentChunk
-	Metadata     map[string]string
+	ParentChunks        []types.ParsedParentChunk
+	Metadata            map[string]string
+	documentAttachments *documentAttachmentUpdate
 }
 
 func imagesForMultimodal(images []docparser.StoredImage) []docparser.StoredImage {
@@ -695,6 +696,9 @@ func (s *knowledgeService) processChunks(ctx context.Context,
 			werrors.ErrCodeChunkingFailed, "create chunks failed", err)
 		return nil
 	}
+	if options.documentAttachments != nil {
+		options.documentAttachments.published = true
+	}
 	totalChunkChars := 0
 	for _, c := range insertChunks {
 		totalChunkChars += len(c.Content)
@@ -728,7 +732,12 @@ func (s *knowledgeService) processChunks(ctx context.Context,
 				// when the chunker populated it during Tier-1 splitting; falls back
 				// to plain Content otherwise. The document title sits outermost;
 				// custom metadata remains document-scoped model context.
-				indexContent := buildKnowledgeIndexContent(knowledge, chunk.EmbeddingContent())
+				content := chunk.EmbeddingContent()
+				if strings.EqualFold(knowledge.FileType, "eml") {
+					content = emlStoredFileRow.ReplaceAllString(content, "- $1")
+					content = strings.ReplaceAll(content, "<!-- weknora:eml-files -->", "")
+				}
+				indexContent := buildKnowledgeIndexContent(knowledge, content)
 				infos = append(infos, &types.IndexInfo{
 					Content:         indexContent,
 					SourceID:        chunk.ID,
@@ -813,6 +822,8 @@ func (s *knowledgeService) processChunks(ctx context.Context,
 			// delete failed chunks
 			if err := s.chunkRepo.DeleteChunksByKnowledgeID(ctx, knowledge.TenantID, knowledge.ID); err != nil {
 				logger.Errorf(ctx, "Delete chunks failed: %v", err)
+			} else if options.documentAttachments != nil {
+				options.documentAttachments.published = false
 			}
 
 			// delete index
@@ -903,6 +914,9 @@ func (s *knowledgeService) processChunks(ctx context.Context,
 
 	if err := s.updateKnowledgeUnlessSourceReplaced(ctx, knowledge); err != nil {
 		logger.GetLogger(ctx).WithField("error", err).Errorf("processChunks update knowledge failed")
+	} else if update := options.documentAttachments; update != nil && len(update.previous) > 0 &&
+		!s.currentAttemptSuperseded(ctx, knowledge.ID) && !s.isKnowledgeSourceReplaced(ctx, knowledge) {
+		s.releaseDocumentAttachments(ctx, kb, knowledge.ID, update.previous)
 	}
 
 	// Enqueue multimodal tasks for images (async, non-blocking)
@@ -4300,6 +4314,17 @@ func (s *knowledgeService) ProcessDocument(ctx context.Context, t *asynq.Task) e
 
 	if convertResult != nil {
 		processOpts.Metadata = convertResult.Metadata
+	}
+	if strings.EqualFold(knowledge.FileType, "eml") && convertResult != nil {
+		update := s.storeDocumentAttachments(ctx, kb, knowledge, convertResult)
+		processOpts.documentAttachments = update
+		defer func() {
+			if !update.published && len(update.created) > 0 {
+				cleanupCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+				defer cancel()
+				s.releaseDocumentAttachments(cleanupCtx, kb, knowledge.ID, update.created)
+			}
+		}()
 	}
 
 	if eff.ChunkingConfig.EnableParentChild {

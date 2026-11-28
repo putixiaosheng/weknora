@@ -73,6 +73,41 @@ func TestKBFilesRequireExactGrantAndBinding(t *testing.T) {
 	require.ErrorIs(t, err, bindings.err)
 }
 
+func TestDocumentAttachmentsRequireKnowledgeBaseAccess(t *testing.T) {
+	const ref = "resource://AbCdEfGhIjKlMnOpQrStUv"
+	ctx := callerContext()
+	resource := &types.StoredResource{
+		TenantID: 1, Kind: types.ResourceKindDocumentAttachment, OriginalName: "AttachedImage",
+		PhysicalPath: "local://1/exports/opaque" + types.ResourceDocumentAttachmentExt, MimeType: "image/png",
+	}
+	catalog := fileCatalog{resource}
+	grant := &KBAccess{
+		Caller:            types.CallerFromContext(ctx),
+		KnowledgeBase:     &types.KnowledgeBase{ID: "mail-kb", TenantID: 1},
+		EffectiveTenantID: 1,
+		Permission:        types.OrgRoleViewer,
+	}
+	file, err := ResolveKBFile(ctx, grant, "mail-kb", ref, catalog, &fileBinding{allowed: true})
+	require.NoError(t, err)
+	require.Equal(t, "AttachedImage", file.Filename)
+	require.Equal(t, "image/png", file.PreviewMimeType)
+	_, err = ResolveKBFile(ctx, grant, "mail-kb", ref, catalog, &fileBinding{})
+	require.ErrorIs(t, err, ErrForbidden)
+
+	message := &types.Message{Role: "user", AgentTenantID: 1}
+	for _, tc := range []struct {
+		ref     string
+		catalog fileCatalog
+	}{{ref, catalog}, {resource.PhysicalPath, fileCatalog{}}} {
+		message.Content = "[attachment](" + tc.ref + ")"
+		message.Artifacts = types.MessageArtifacts{{URL: tc.ref}}
+		_, err := AuthorizeMessageFile(ctx, message, tc.ref, nil, tc.catalog, MessageKBShareAuthorizer{})
+		require.ErrorIs(t, err, ErrForbidden)
+		_, err = ResolveMessageArtifact(ctx, message, 0, nil, tc.catalog, MessageKBShareAuthorizer{})
+		require.ErrorIs(t, err, ErrForbidden)
+	}
+}
+
 func TestMessageFilesRequireReferenceAndRecheckRevocation(t *testing.T) {
 	const ref = "resource://AbCdEfGhIjKlMnOpQrStUv"
 	messages := &fileMessages{

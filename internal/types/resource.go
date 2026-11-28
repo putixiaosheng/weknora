@@ -32,10 +32,13 @@ const (
 
 // Resource binding relations describe why an owner claims a resource.
 const (
-	ResourceRelationSourceFile     = "source_file"
-	ResourceRelationExtractedImage = "extracted_image"
-	ResourceRelationArtifact       = "artifact"
-	ResourceRelationAttachment     = "attachment"
+	ResourceRelationSourceFile         = "source_file"
+	ResourceRelationExtractedImage     = "extracted_image"
+	ResourceRelationArtifact           = "artifact"
+	ResourceRelationAttachment         = "attachment"
+	ResourceRelationDocumentAttachment = "document_attachment"
+	ResourceKindDocumentAttachment     = "document_attachment"
+	ResourceDocumentAttachmentExt      = ".weknora-eml-attachment"
 )
 
 // StoredResource is the stable application identity of one stored object. PhysicalPath

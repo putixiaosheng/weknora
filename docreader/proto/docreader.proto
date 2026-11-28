@@ -74,6 +74,15 @@ message ImageRef {
   bytes  image_data = 5;     // inline bytes fallback
 }
 
+// A downloadable file extracted from a document, independent of its images.
+message DocumentFile {
+  string part_id = 1;
+  string filename = 2;
+  string mime_type = 3;
+  bool inline = 4;
+  optional bytes data = 5;
+}
+
 // SourceBlock ties a range of markdown_content to the place in the original
 // file it was parsed from, so a citation can open the file there.
 message SourceBlock {
@@ -92,6 +101,7 @@ message ReadResponse {
   map<string, string> metadata = 4;
   string error = 5;
   repeated SourceBlock source_blocks = 6;
+  repeated DocumentFile files = 7;
 }
 
 // Metadata header for a streamed read. Sent exactly once, before any image.
@@ -105,11 +115,12 @@ message ReadStreamMeta {
 }
 
 // One frame of a ReadStream. The first frame carries `meta`; every subsequent
-// frame carries a single `image`.
+// frame carries a single image or file.
 message ReadStreamResponse {
   oneof payload {
     ReadStreamMeta meta = 1;
     ImageRef image = 2;
+    DocumentFile file = 3;
   }
 }
 
