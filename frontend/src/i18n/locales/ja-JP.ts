@@ -181,9 +181,9 @@ export default {
   automation: {
     conversationNotice: "この会話は自動化タスクが実行します。手動でメッセージは送信できません。保留中のリクエストは上で対応してください。",
     title: 'オートメーション',
-    description: 'WeKnora アシスタントがあなたに代わって定期的にタスクを実行します。結果と承認待ちの操作を通知します。',
+    description: '星河知识平台 アシスタントがあなたに代わって定期的にタスクを実行します。結果と承認待ちの操作を通知します。',
     add: '新規オートメーション',
-    addHint: 'WeKnora アシスタントに作成を頼むこともできます',
+    addHint: '星河知识平台 アシスタントに作成を頼むこともできます',
     paused: '一時停止中',
     scheduleEnded: '終了',
     scheduleEndedHint: 'この一回限りのスケジュールは終了しました。今すぐ実行するか、実行日時を変更してから再開してください。',
@@ -235,7 +235,7 @@ export default {
       sections: {
         basic: {
           title: '基本情報',
-          desc: 'WeKnora アシスタントがタスクを実行します。他のエージェントに委任する場合は、タスクに委任先と作業内容を記載してください。',
+          desc: '星河知识平台 アシスタントがタスクを実行します。他のエージェントに委任する場合は、タスクに委任先と作業内容を記載してください。',
         },
         schedule: {
           title: '実行スケジュール',
@@ -677,16 +677,16 @@ export default {
     reopen: 'プロダクトツアー',
     steps: {
       assistant: {
-        title: 'WeKnora アシスタントのご紹介',
-        desc: 'WeKnora のバージョン、機能、設定について質問できます。現在のページをもとに、あなたの権限でエージェントの作成、定期タスクの設定、ナレッジの整理も行えます。'
+        title: '星河知识平台 アシスタントのご紹介',
+        desc: '星河知识平台 のバージョン、機能、設定について質問できます。現在のページをもとに、あなたの権限でエージェントの作成、定期タスクの設定、ナレッジの整理も行えます。'
       },
       welcome: {
-        title: 'WeKnoraへようこそ',
+        title: '星河知识平台へようこそ',
         desc: '数ステップでナレッジベース、チャット、エージェントの使い方をご紹介します。「次へ」をクリックして開始してください。'
       },
       knowledge: {
         title: 'ナレッジベースを作成',
-        desc: 'すべてはここから始まります。ドキュメント、Webページ、FAQをアップロードすると、WeKnoraが自動で解析してインデックスを作成します。ここをクリックしてナレッジベースを開いてください。'
+        desc: 'すべてはここから始まります。ドキュメント、Webページ、FAQをアップロードすると、星河知识平台が自動で解析してインデックスを作成します。ここをクリックしてナレッジベースを開いてください。'
       },
       chat: {
         title: 'AIチャットを開始',
@@ -1812,12 +1812,12 @@ export default {
       backendDescriptions: {
         cube: 'プライベート環境やオンプレミス向けのセルフホストMicroVMクラスタ',
         e2b: 'マネージドMicroVMサービス、またはE2B互換のデプロイ',
-        docker: 'このWeKnoraホスト上でセッションごとに長時間稼働するコンテナを保持します。スクリプトとファイルはそのコンテナ内に残ります',
+        docker: 'この星河知识平台ホスト上でセッションごとに長時間稼働するコンテナを保持します。スクリプトとファイルはそのコンテナ内に残ります',
       },
       dockerDisabledAlert: 'このデプロイではDockerサンドボックスが有効になっていません',
       dockerDisabledHint: 'ローカルのdocker.sockはホスト上のroot権限に相当します。単一マシンのプライベート環境では、システム管理者が「設定 → システム設定 → ネットワークセキュリティ」から有効化できます。',
       dockerDisabledCard: 'このデプロイではDockerサンドボックスが無効です。この設定ではコンテナは作成されません',
-      dockerHostRisk: '空欄またはunix://を指定するとWeKnoraホストのDockerデーモンを使用します。これはそのマシンのroot権限に相当します。単一ノードのプライベート環境でのみ使用してください。複数のワークスペースがホストを共有する場合はCubeまたはE2Bを推奨します。リモートのtcp://エンドポイントにはTLS証明書ディレクトリが必要です。',
+      dockerHostRisk: '空欄またはunix://を指定すると星河知识平台ホストのDockerデーモンを使用します。これはそのマシンのroot権限に相当します。単一ノードのプライベート環境でのみ使用してください。複数のワークスペースがホストを共有する場合はCubeまたはE2Bを推奨します。リモートのtcp://エンドポイントにはTLS証明書ディレクトリが必要です。',
       addConfig: 'サンドボックスを追加',
       viewClusterGuide: 'クラスタ構築ガイド',
       configName: '設定名',
@@ -1910,11 +1910,11 @@ export default {
       policySaveFailed: 'サンドボックス実行ポリシーの更新に失敗しました',
       legacyConfig: '非推奨',
       namedBackendHint: 'ワークスペース設定が唯一のランタイムの供給元です。設定のないエージェントはスキルスクリプトを実行できません。',
-      weknoraTemplateTitle: 'WeKnora標準テンプレート',
-      weknoraDockerImage: 'WeKnora標準イメージ',
+      weknoraTemplateTitle: '星河知识平台標準テンプレート',
+      weknoraDockerImage: '星河知识平台標準イメージ',
       weknoraDockerImageHint: 'セッションごとに専用の長時間稼働コンテナが割り当てられます。スクリプト、シェルコマンド、ファイルはすべてこのコンテナを共有し、セッション終了またはアイドルタイムアウトによる回収まで保持されます。',
-      weknoraTemplateOverview: 'WeKnoraが標準ランタイムを提供します。テンプレートは接続後に検出され、存在しない場合は標準テンプレートが作成されます。',
-      weknoraTemplateDescription: 'WeKnoraのスキルが必要とするPython、Node.js、CLIツール、ワークスペースパス、非root実行ユーザが含まれます。',
+      weknoraTemplateOverview: '星河知识平台が標準ランタイムを提供します。テンプレートは接続後に検出され、存在しない場合は標準テンプレートが作成されます。',
+      weknoraTemplateDescription: '星河知识平台のスキルが必要とするPython、Node.js、CLIツール、ワークスペースパス、非root実行ユーザが含まれます。',
       recommendedTag: '推奨',
       cardTemplateConfigured: 'テンプレート設定済み',
       cardCredentialMissing: 'APIキー未設定',
@@ -1931,7 +1931,7 @@ export default {
       templateSelectPlaceholder: 'クラスタに接続してテンプレートを読み込んでください',
       templateLoadHint: 'クラスタの接続情報を入力して更新してください。公式のCLIテンプレートがない場合はHubイメージから自動構築します。デスクトップテンプレートはサイズが大きいため、下の行から個別に作成してください。DNSやイメージを変更した場合は、該当カードから再構築してください。',
       templateLoadFailed: 'テンプレートの読み込みに失敗しました',
-      standardTemplateProvisioning: 'WeKnora標準テンプレートを作成しています。しばらくしてから更新してステータスを確認してください。',
+      standardTemplateProvisioning: '星河知识平台標準テンプレートを作成しています。しばらくしてから更新してステータスを確認してください。',
       standardTemplateReplaced: '以前の標準テンプレートを削除し、再構築を開始しました。完了までお待ちください。',
       templateNotReady: '選択したテンプレートは準備ができていません。更新してビルドの完了をお待ちください。',
       connectionPassed: '接続を確認しました。以下のテンプレートはこのクラスタから読み込まれています。',
@@ -1939,21 +1939,21 @@ export default {
       templateStepHint: 'このステップではクラスタのテンプレートを表示し、公式のCLIイメージがなければHubから構築します。デスクトップ（XFCE）テンプレートはサイズが大きいため、「作成」を押したときだけ構築します。DNSやイメージを変更した場合は該当カードから「再構築」してください。テンプレートの準備ができたら次へ進めます。',
       loadingTemplates: 'クラスタからテンプレートを読み込み中...',
       templateBuildingHint: 'テンプレートをビルド中です。このリストは自動的に更新されます。',
-      templateUntaggedHint: 'ビルドは完了しましたが、デフォルトタグが付いたものがないため、サンドボックス作成時にこのテンプレートを解決できません。E2Bで削除して更新すると、WeKnoraが再構築します。',
+      templateUntaggedHint: 'ビルドは完了しましたが、デフォルトタグが付いたものがないため、サンドボックス作成時にこのテンプレートを解決できません。E2Bで削除して更新すると、星河知识平台が再構築します。',
       templateFailedReason: 'ビルドに失敗しました: {reason}',
       noTemplates: 'このクラスタからテンプレートが返されませんでした。',
-      weknoraStandardTemplate: 'WeKnora標準テンプレート',
+      weknoraStandardTemplate: '星河知识平台標準テンプレート',
       createStandardTemplate: '作成',
       createStandardTemplateHint: 'DNSを含む現在の接続設定でビルドされます。設定を変更した場合は、カードから再構築してください。',
-      weknoraDesktopTemplate: 'WeKnoraデスクトップテンプレート',
+      weknoraDesktopTemplate: '星河知识平台デスクトップテンプレート',
       createDesktopTemplate: '作成',
       createDesktopTemplateHint: '公式デスクトップイメージからXFCEグラフィカルデスクトップを構築します。CLIテンプレートよりはるかに大きいため、GUIが必要なときだけ作成してください。',
       replaceStandardTemplate: '再構築',
-      replaceStandardTemplateConfirm: 'DNSを含む現在の設定でWeKnora標準テンプレートを再構築します。既存の起動可能なテンプレートは、新しいテンプレートの準備が整うまで削除されません。',
-      desktopTemplateProvisioning: 'WeKnoraデスクトップテンプレートを作成しています。しばらくしてから更新してステータスを確認してください。',
+      replaceStandardTemplateConfirm: 'DNSを含む現在の設定で星河知识平台標準テンプレートを再構築します。既存の起動可能なテンプレートは、新しいテンプレートの準備が整うまで削除されません。',
+      desktopTemplateProvisioning: '星河知识平台デスクトップテンプレートを作成しています。しばらくしてから更新してステータスを確認してください。',
       desktopTemplateReplaced: '以前のデスクトップテンプレートを削除し、再構築を開始しました。完了までお待ちください。CLIテンプレートは変更しません。',
       desktopTemplateTag: 'デスクトップ',
-      replaceDesktopTemplateConfirm: 'DNSを含む現在の設定でWeKnoraデスクトップテンプレートを再構築します。既存の起動可能なデスクトップテンプレートは、新しいテンプレートの準備が整うまで削除されません。CLIテンプレートは変更しません。',
+      replaceDesktopTemplateConfirm: 'DNSを含む現在の設定で星河知识平台デスクトップテンプレートを再構築します。既存の起動可能なデスクトップテンプレートは、新しいテンプレートの準備が整うまで削除されません。CLIテンプレートは変更しません。',
       templateLockedBySkills: 'このサンドボックスにはすでにスキルがあります。スキル環境は現在のスナップショットに紐づいているため、ランタイムテンプレートの変更や再構築はできません。新しいサンドボックスを作成し、新しいテンプレートからスキルをインストールしてください。',
       templateLockedByInFlight: 'スキルのインストールまたは削除が進行中です。完了するまでランタイムテンプレートの変更や再構築はできません。',
       templateUnnamed: '無題のテンプレート',
@@ -1983,7 +1983,7 @@ export default {
       cubeApiKeyOptional: '任意。認証なしのセルフホストCubeSandboxでは空欄のままにしてください',
       cubeApiKeyWhere: 'セルフホストクラスタで認証を有効にする方法',
       cubeDnsServers: 'DNSサーバ',
-      cubeDnsServersHelp: '任意。WeKnora標準テンプレートに書き込まれるネームサーバのIPです。空欄の場合はクラスタのデフォルト（通常は119.29.29.29）を使用します。パブリックリゾルバへのUDP/53がブロックされている場合は、Cubeホストの/etc/resolv.confから到達可能なアドレス（10/8、172.16/12、192.168/16を除く）を指定してください。既存の標準テンプレートには、テンプレートカードで「再構築」を実行した後にのみ反映されます。',
+      cubeDnsServersHelp: '任意。星河知识平台標準テンプレートに書き込まれるネームサーバのIPです。空欄の場合はクラスタのデフォルト（通常は119.29.29.29）を使用します。パブリックリゾルバへのUDP/53がブロックされている場合は、Cubeホストの/etc/resolv.confから到達可能なアドレス（10/8、172.16/12、192.168/16を除く）を指定してください。既存の標準テンプレートには、テンプレートカードで「再構築」を実行した後にのみ反映されます。',
       cubeDnsServersPlaceholder: '例: 8.8.8.8（Enterで追加）',
       e2bApiKeyHelp: 'E2BダッシュボードのAPI Keysページで作成します。通常はe2b_で始まります。',
       e2bApiKeyWhere: 'E2BダッシュボードでAPIキーを取得',
@@ -2013,9 +2013,9 @@ export default {
       dockerHost: 'Dockerデーモンのエンドポイント',
       dockerHostHelp: '空欄の場合はローカルのdocker CLI（DOCKER_HOSTまたは現在のdockerコンテキスト）に従うため、/var/run/docker.sockを入力する必要はありません。リモートデーモンを使う場合はtcp://host:2376を指定してTLS証明書ディレクトリを入力し、RFC1918アドレスでは「プライベートエンドポイントを許可」を有効にしてください。',
       dockerTlsCertPath: 'TLS証明書ディレクトリ',
-      dockerTlsCertPathHelp: 'WeKnoraホスト上でca.pem、cert.pem、key.pemを格納しているディレクトリです。リモートデーモンでは必須です。証明書はデプロイ側でマウントされ、ここには保存されません。',
+      dockerTlsCertPathHelp: '星河知识平台ホスト上でca.pem、cert.pem、key.pemを格納しているディレクトリです。リモートデーモンでは必須です。証明書はデプロイ側でマウントされ、ここには保存されません。',
       dockerIdleTtl: 'アイドル回収（秒）',
-      dockerIdleTtlHelp: 'Dockerデーモン自体にはアイドルタイムアウトがありません。この時間コマンドが実行されなかったコンテナはWeKnoraが回収し、セッションが続く場合は再作成します。空欄の場合は1800秒です。',
+      dockerIdleTtlHelp: 'Dockerデーモン自体にはアイドルタイムアウトがありません。この時間コマンドが実行されなかったコンテナは星河知识平台が回収し、セッションが続く場合は再作成します。空欄の場合は1800秒です。',
       dockerCpuLimit: 'CPUコア数の上限',
       dockerCpuLimitHelp: 'サンドボックス1つが使用できるCPUコア数です。0の場合は組み込みのデフォルトを使用します。',
       dockerMemoryLimit: 'メモリ上限（MB）',
@@ -2320,24 +2320,24 @@ export default {
     },
     capabilityUnavailable: 'この機能は現在のデプロイでは利用できません。利用可能なページに戻りました。',
     weknoraCloud: {
-      title: 'WeKnora Cloud',
-      description: 'WeKnora CloudのAPPIDとAPPSECRETを設定します。この認証情報はモデルサービスとドキュメント解析エンジンで使用されます。',
+      title: '星河知识平台 Cloud',
+      description: '星河知识平台 CloudのAPPIDとAPPSECRETを設定します。この認証情報はモデルサービスとドキュメント解析エンジンで使用されます。',
       viewDocs: 'ドキュメントを表示',
       unconfigured: '認証情報が未設定です。APPIDとAPPSECRETを入力してください。',
       configured: '認証情報は設定済みで、正常に動作しています。',
-      expired: 'WeKnora Cloudの認証情報が無効になりました',
+      expired: '星河知识平台 Cloudの認証情報が無効になりました',
       expiredDefault: 'サービス再起動後に暗号化キーが変更されました。保存済みの認証情報を復号できません。認証情報を再入力してください。',
       reconfigure: '再設定',
       appIdLabel: 'APPID',
-      appIdDesc: 'WeKnora CloudのアプリケーションID',
+      appIdDesc: '星河知识平台 CloudのアプリケーションID',
       appIdPlaceholder: 'APPIDを入力',
       appSecretLabel: 'APPSECRET',
-      appSecretDesc: 'WeKnora Cloudのアプリケーションシークレット',
+      appSecretDesc: '星河知识平台 Cloudのアプリケーションシークレット',
       appSecretPlaceholder: 'APPSECRETを入力',
       saveHint: '認証情報は検証・暗号化されたうえで保存されます。',
       saveBtn: '認証情報を保存',
       usageTitle: '利用ガイド',
-      usageSteps: '1. APPIDとAPPSECRETを保存\\\n2. 下の「クラウドモデル」でチャット、埋め込み、リランク、vlmを登録\\\n3. 解析エンジン: ナレッジベース設定 → 解析エンジン → WeKnora Cloud',
+      usageSteps: '1. APPIDとAPPSECRETを保存\\\n2. 下の「クラウドモデル」でチャット、埋め込み、リランク、vlmを登録\\\n3. 解析エンジン: ナレッジベース設定 → 解析エンジン → 星河知识平台 Cloud',
       fillRequired: 'APPIDとAPPSECRETを入力してください',
       saveSuccess: '認証情報を保存しました',
       saveFailed: '認証情報の保存に失敗しました',
@@ -2350,7 +2350,7 @@ export default {
       modelHintDocsLink: 'APIドキュメント',
       modelsSection: {
         title: 'クラウドモデル',
-        descReady: 'チャット、検索、リランク、画像理解（VLM）の4種類のWeKnora Cloud標準モデルを登録します。',
+        descReady: 'チャット、検索、リランク、画像理解（VLM）の4種類の星河知识平台 Cloud標準モデルを登録します。',
         descPending: 'クラウドモデルを追加する前に、上の認証情報を保存してください。',
         statusAdded: '追加済み',
         statusPending: '認証情報が必要',
@@ -2810,7 +2810,7 @@ export default {
     title: 'サンドボックスのシークレット',
     host: {
       title: '環境変数',
-      description: 'このコンピューター上のスキルで使う個人用のキーです。WeKnoraのシステム設定やデプロイ設定ではありません。',
+      description: 'このコンピューター上のスキルで使う個人用のキーです。星河知识平台のシステム設定やデプロイ設定ではありません。',
       helpAria: '環境変数について',
       introRuntimeBody: 'スキルがこのコンピューターで動くときに注入されます。対話中にその場で渡すこともできます。保存後は平文を再表示しません。',
       loadFailed: '環境変数を読み込めませんでした。',
@@ -2819,7 +2819,7 @@ export default {
       nameInvalid: 'この名前は使えません。予約名（PATH や WEKNORA_ で始まる名前）は受け付けません。',
       deleteConfirm: '{name} を削除しますか？これ以降、このコンピューターでの実行には含まれません。',
     },
-    description: 'スキルとサンドボックスで使う個人用のキーです。WeKnoraのシステム設定やデプロイ設定ではありません。',
+    description: 'スキルとサンドボックスで使う個人用のキーです。星河知识平台のシステム設定やデプロイ設定ではありません。',
     helpAria: 'サンドボックスのシークレットについて',
     introPersonalTitle: 'あなただけのもの',
     introPersonalBody: 'あなた自身のチャットや実行にのみ注入されます。他のメンバーからは見えず、他のメンバーの値があなたの値を上書きすることもありません。',
@@ -3114,11 +3114,11 @@ export default {
     haveAccount: 'すでにアカウントをお持ちですか？',
     backToLogin: 'ログインに戻る',
     loginHint: 'ログインして続行してください。初めての方は下からアカウントを作成できます。',
-    firstTime: 'WeKnoraは初めてですか？',
+    firstTime: '星河知识平台は初めてですか？',
     registerSuccess: '登録が完了しました。ログインしてください',
     registerFailed: '登録に失敗しました',
     subtitle: 'RAG質問応答、ReActエージェント、Wiki。LLMが支える企業向けナレッジフレームワーク',
-    registerSubtitle: 'アカウントを作成してWeKnoraを使い始めましょう',
+    registerSubtitle: 'アカウントを作成して星河知识平台を使い始めましょう',
     emailPlaceholder: 'メールアドレスを入力',
     passwordPlaceholder: 'パスワードを入力',
     confirmPasswordPlaceholder: 'パスワードを再入力',
@@ -3477,7 +3477,7 @@ export default {
     }
   },
   createChat: {
-    title: 'こんにちは、WeKnoraです。あなたのナレッジを、すぐそばに',
+    title: 'こんにちは、星河知识平台です。あなたのナレッジを、すぐそばに',
     newSessionTitle: '新しいセッション',
     openProject: 'プロジェクトを選択',
     clearProject: '解除',
@@ -3599,7 +3599,7 @@ export default {
     welcomeMessageDesc: '訪問者が最初のメッセージを送る前に埋め込みチャットに表示されます。空欄にすると非表示になります',
     showSuggestedQuestions: '質問候補',
     showSuggestedQuestionsDesc: '訪問者の最初のメッセージの前に、エージェント設定と連携ナレッジベースをもとにした質問候補を表示します',
-    originsHint: 'WeKnora の URL（B）ではなく、埋め込みを許可するホストサイト（A）を入力します。1 行に 1 つの Origin（例: https://shop.example.com）。1 件以上必須。*.example.com に対応。',
+    originsHint: '星河知识平台 の URL（B）ではなく、埋め込みを許可するホストサイト（A）を入力します。1 行に 1 つの Origin（例: https://shop.example.com）。1 件以上必須。*.example.com に対応。',
     originsRequired: '許可オリジンを1件以上入力してください',
     originsInvalid: '無効なオリジン: {origin}',
     originsWildcardProd: '本番環境ではワイルドカードのオリジン「*」は使用できません',
@@ -3658,7 +3658,7 @@ export default {
     allowFileUploadDesc: '有効にすると、訪問者は画像やドキュメントの添付をアップロードできます。紐付けたエージェントが画像アップロードに対応している必要があります。',
     webhookUrl: 'Webhook URL',
     webhookUrlPlaceholder: 'https://your-server.example.com/weknora/embed-events',
-    webhookUrlDesc: '任意。WeKnoraがmessage_sent / message_receivedイベントをこのHTTPSエンドポイントにPOSTします。',
+    webhookUrlDesc: '任意。星河知识平台がmessage_sent / message_receivedイベントをこのHTTPSエンドポイントにPOSTします。',
     webhookSecret: 'Webhookシークレット',
     webhookSecretPlaceholder: 'HMAC-SHA256シークレット（X-WeKnora-Signatureヘッダー）',
     webhookSecretKeep: '空欄のままにすると保存済みのシークレットを維持します',
@@ -3732,7 +3732,7 @@ export default {
       systemActor: 'システム',
       actorWithAPIKey: '{actor} · API Key · {name}',
       actorAPIKey: 'API Key · {name}',
-      viaAssistant: 'WeKnora アシスタント経由',
+      viaAssistant: '星河知识平台 アシスタント経由',
       knowledgeBase: 'ナレッジベース',
       countItems: '{count}件',
       titleWithCount: '{title}ほか{count}件',
@@ -6633,7 +6633,7 @@ export default {
       videoNotSupported: 'お使いのブラウザは動画再生に対応していません'
     },
     assistant: {
-      title: 'WeKnora アシスタント',
+      title: '星河知识平台 アシスタント',
       newConversation: '新しい会話',
       history: '会話履歴',
       untitledConversation: '無題の会話',
@@ -6647,10 +6647,10 @@ export default {
       },
       welcomeTitle: '何をお手伝いしましょうか？',
       agentWelcomeDesc: 'このエージェントの設定を確認したり、モデルを変更したり、検索可能なナレッジベースを確認できます。',
-      welcomeDesc: 'WeKnora の使い方、ナレッジやドキュメントの整理、エージェント・ツール・自動化の設定をお手伝いします。',
+      welcomeDesc: '星河知识平台 の使い方、ナレッジやドキュメントの整理、エージェント・ツール・自動化の設定をお手伝いします。',
       help: {
         label: 'アシスタントの説明',
-        title: 'WeKnora アシスタントにできること',
+        title: '星河知识平台 アシスタントにできること',
         identity: 'アシスタントはあなた自身として動きます。見たり変更したりできる範囲は、このスペースでのあなたの役割までです。',
         page: '開くと現在のページが付きます。画面の内容を整理したり、エージェントや自動化を設定したり、フォームに記入したりできます。ボタンを押したり保存したりはしません。',
         access: '入力欄の下で権限を切り替えられます。閲覧のみ、変更前に確認、回復できる変更は自動実行。削除は必ず確認が必要で、管理者が定めた上限は超えられません。',
@@ -6740,8 +6740,8 @@ export default {
             q3: 'What should I check if Ollama will not connect?',
           },
           weknoracloud: {
-            description: 'I can explain which models WeKnora Cloud offers, and how to bind and choose them.',
-            q1: 'Which models does WeKnora Cloud provide?',
+            description: 'I can explain which models 星河知识平台 Cloud offers, and how to bind and choose them.',
+            q1: 'Which models does 星河知识平台 Cloud provide?',
             q2: 'How do I enable or bind a Cloud account?',
             q3: 'When should I use Cloud models versus ones I connect myself?',
           },
@@ -6866,14 +6866,14 @@ export default {
             q3: 'Is there a ready-made request example?',
           },
           'integration-mcpserver': {
-            description: 'I can explain how to expose WeKnora as an MCP server, and which tools it offers.',
-            q1: 'How do I offer WeKnora as an MCP server?',
+            description: 'I can explain how to expose 星河知识平台 as an MCP server, and which tools it offers.',
+            q1: 'How do I offer 星河知识平台 as an MCP server?',
             q2: 'How does an external client connect?',
             q3: 'Which tools does this server expose?',
           },
           'integration-cli': {
             description: 'I can walk you through installing and signing in to the CLI, and the common commands.',
-            q1: 'How do I install and sign in to the WeKnora CLI?',
+            q1: 'How do I install and sign in to the 星河知识平台 CLI?',
             q2: 'What knowledge-base and chat operations can the CLI do?',
             q3: 'What are the most useful commands?',
           },
@@ -6884,8 +6884,8 @@ export default {
             q3: 'Where does text I select in the extension get sent?',
           },
           'integration-claw': {
-            description: 'I can explain how to connect WeKnora to Claw, and which skill to install.',
-            q1: 'How do I connect WeKnora to Claw?',
+            description: 'I can explain how to connect 星河知识平台 to Claw, and which skill to install.',
+            q1: 'How do I connect 星河知识平台 to Claw?',
             q2: 'Which skill do I need to install?',
             q3: 'What can I do in Claw after it is connected?',
           },
@@ -7039,7 +7039,7 @@ export default {
       documentSummary: "このドキュメントの重要な結論は何ですか？",
       failedDocuments: 'このナレッジベースで解析に失敗したドキュメントは？',
       recentActivity: "最近アップロードまたは更新されたドキュメントはどれですか？",
-      formats: 'WeKnora はどのドキュメント形式に対応していますか？',
+      formats: '星河知识平台 はどのドキュメント形式に対応していますか？',
       createWiki: 'Wiki ナレッジベースの作り方は？',
       agents: "これらのエージェントはそれぞれどんな質問に向いていますか？",
       messageSources: 'この回答の根拠は何ですか？',
@@ -7051,7 +7051,7 @@ export default {
       modelSetup: 'ほかにどのモデルを設定する必要がありますか？',
       mcpSetup: 'MCP サービスを接続するには？',
       releaseHighlights: "現在のバージョンでは主に何が変わりましたか？",
-      gettingStarted: "WeKnora を初めて使う場合、何から設定すればよいですか？",
+      gettingStarted: "星河知识平台 を初めて使う場合、何から設定すればよいですか？",
       workflow: "ナレッジベース、エージェント、自動化はどう組み合わせて使えますか？",
       knowledgeOverview: "それぞれのナレッジベースでどんな情報を探せますか？",
       knowledgeType: "ドキュメント、FAQ、Wiki はどう使い分ければよいですか？",
@@ -7268,8 +7268,8 @@ export default {
           desc: 'PaddleOCR-VL Cloud API'
         },
         weknoracloud: {
-          name: 'WeKnora Cloud',
-          desc: 'WeKnora Cloudによるドキュメント解析'
+          name: '星河知识平台 Cloud',
+          desc: '星河知识平台 Cloudによるドキュメント解析'
         },
         markitdown: {
           name: 'MarkItDown',
@@ -7422,7 +7422,7 @@ export default {
     },
     hostApproval: {
       titleDelete: 'ファイルを削除する前に確認してください',
-      titleDenied: 'WeKnora が次のディレクトリへのアクセスを求めています',
+      titleDenied: '星河知识平台 が次のディレクトリへのアクセスを求めています',
       titleGeneric: '確認が必要です',
       command: 'コマンド',
       cwd: 'ディレクトリ',
@@ -8701,7 +8701,7 @@ export default {
   },
   integrations: {
     cli: {
-      title: 'WeKnora CLI',
+      title: '星河知识平台 CLI',
       subtitle: 'ターミナルからナレッジベースとドキュメントの管理、コンテンツの検索、質問ができます。CLIやMCPを通じてスクリプトやAIツールと連携できます。',
       docs: 'CLIドキュメント',
       docsHint: 'インストール手順と完全なコマンドリファレンス',
@@ -8929,14 +8929,14 @@ export default {
       directWarning: 'ユーザIDの直接指定は、呼び出し元が渡すヘッダーを信頼します。信頼できるサーバ間通信でのみ使用してください。',
       directWarningDetail: 'APIキーを持つ人であれば誰でもユーザIDヘッダーを書き換えて他の外部ユーザになりすまし、そのユーザのMCP OAuth認可を再利用・乗っ取ることができます。ブラウザや信頼できないクライアントからは使用せず、エンドユーザ向けアプリでは署名付きトークンを使用してください。',
       signedRecommended: 'ユーザ向けアプリに推奨: 自社バックエンドで外部ユーザ用に有効期間の短いHS256 JWTを発行します。',
-      signedFlowDetail: 'HMACシークレットはWeKnoraと信頼できる自社バックエンドにのみ保存し、リクエストに含めたりブラウザに配布したりしないでください。リクエストヘッダーで送るのは、そのシークレットで署名したJWT文字列（発行ごと、または有効期限切れ後に変わります）であり、シークレット自体ではありません。JWTにはsub（外部ユーザID）、tenant_id、aud=weknora、exp（有効期間は最大24時間）を含める必要があります。',
+      signedFlowDetail: 'HMACシークレットは星河知识平台と信頼できる自社バックエンドにのみ保存し、リクエストに含めたりブラウザに配布したりしないでください。リクエストヘッダーで送るのは、そのシークレットで署名したJWT文字列（発行ごと、または有効期限切れ後に変わります）であり、シークレット自体ではありません。JWTにはsub（外部ユーザID）、tenant_id、aud=weknora、exp（有効期間は最大24時間）を含める必要があります。',
       directHeader: 'ユーザIDヘッダー',
       requireDirectHeader: 'ユーザIDヘッダーを必須にする',
       requireDirectHeaderDesc: '有効にすると、ユーザIDヘッダーのないAPIキーリクエストは拒否されます。無効の場合、すべてのリクエストはユーザを区別せずワークスペース全体として扱われます。',
       tokenHeader: 'トークンヘッダー',
       tokenHeaderDesc: 'クライアントはバックエンドで署名したJWTをこの固定ヘッダーで送信します。',
       hmacSecret: 'HMACシークレット',
-      hmacSecretDesc: 'WeKnoraに保存されているものと同じシークレットです。JWTの署名のためバックエンドでのみ使用し、リクエストヘッダーとして送信しないでください。',
+      hmacSecretDesc: '星河知识平台に保存されているものと同じシークレットです。JWTの署名のためバックエンドでのみ使用し、リクエストヘッダーとして送信しないでください。',
       secretConfigured: 'シークレットは設定済みです（再表示されません）。ローテーションするには新しい値を入力してください',
       secretSavedCopyHint: 'シークレットを保存しました。このページを離れると再表示できないため、今すぐバックエンドにコピーしてください。',
       generateSecret: 'シークレットを生成',
@@ -9010,7 +9010,7 @@ export default {
     },
     chrome: {
       title: 'ナレッジアシスタント',
-      subtitle: 'セルフホスト版WeKnora向け: ブラウジング中にサイドバーで質問したり、Webページをクリップしたり、Markdownメモをナレッジベースに保存したりできます。',
+      subtitle: 'セルフホスト版星河知识平台向け: ブラウジング中にサイドバーで質問したり、Webページをクリップしたり、Markdownメモをナレッジベースに保存したりできます。',
       capabilitiesTitle: '主な機能',
       capabilities: {
         qa: {
@@ -9044,7 +9044,7 @@ export default {
         },
         port: {
           title: 'デスクトップ版: 固定ポートの設定（推奨）',
-          desc: 'WeKnoraデスクトップ版では、API情報で固定ポート（例: 37841）を設定すると、再起動してもURLが変わりません。'
+          desc: '星河知识平台デスクトップ版では、API情報で固定ポート（例: 37841）を設定すると、再起動してもURLが変わりません。'
         },
         install: {
           title: '拡張機能をインストール',
@@ -9063,8 +9063,8 @@ export default {
       storeMeta: 'Chromeウェブストア · v1.0.0'
     },
     claw: {
-      title: 'WeKnora Skill',
-      subtitle: 'WeKnora REST API経由でドキュメントをインポートし、ハイブリッド検索（ベクトル＋キーワード）を実行します。ファイルのアップロード、URLインポート、Markdownでの登録、ナレッジベース横断検索に対応します。',
+      title: '星河知识平台 Skill',
+      subtitle: '星河知识平台 REST API経由でドキュメントをインポートし、ハイブリッド検索（ベクトル＋キーワード）を実行します。ファイルのアップロード、URLインポート、Markdownでの登録、ナレッジベース横断検索に対応します。',
       capabilitiesTitle: 'スキルの機能',
       capabilities: {
         upload: {
@@ -9113,7 +9113,7 @@ export default {
       copyCmdSuccess: 'インストールコマンドをコピーしました',
       ecosystemNote: 'スキルはClawHub（{\'@\'}lyingbug/weknora）でホストされています。完全なAPIドキュメントとバージョン履歴はClawHubページをご覧ください。',
       installCta: 'ClawHubを開く',
-      installCtaHint: 'WeKnora Skillをインストール · 新しいタブで開きます',
+      installCtaHint: '星河知识平台 Skillをインストール · 新しいタブで開きます',
       hubMeta: 'ClawHub · {\'@\'}lyingbug/weknora · MIT-0'
     }
   },

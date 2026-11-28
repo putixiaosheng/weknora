@@ -1,0 +1,6 @@
+services:
+  app:
+    build:
+      network: host
+      entitlements:
+        - network.host

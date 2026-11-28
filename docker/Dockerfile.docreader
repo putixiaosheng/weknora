@@ -92,7 +92,11 @@ RUN if [ -n "$APT_MIRROR" ]; then \
     fi
 
 WORKDIR /app
-
+# 使用腾讯 Debian 镜像
+RUN sed -i \
+    -e 's@http://deb.debian.org/debian-security@https://mirrors.tencent.com/debian-security@g' \
+    -e 's@http://deb.debian.org/debian@https://mirrors.tencent.com/debian@g' \
+    /etc/apt/sources.list.d/debian.sources
 # 安装运行时依赖（已移除 OCR/PaddleOCR 相关依赖）
 RUN apt-get update && apt-get install -y \
     libjpeg62-turbo \

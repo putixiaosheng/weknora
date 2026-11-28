@@ -79,7 +79,7 @@ func (e *builtinEngine) FileTypes(_ bool) []string {
 		"pptx", "ppt", "epub",
 		"html", "htm", "mhtml", "xmind",
 		"jpg", "jpeg", "png", "gif", "bmp", "tiff", "webp",
-		"mp3", "wav", "m4a", "flac", "ogg",
+		"mp3", "wav", "m4a", "flac", "ogg","eml",
 	}
 }
 

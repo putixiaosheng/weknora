@@ -1,0 +1,6 @@
+services:
+  frontend:
+    build:
+      network: host
+      entitlements:
+        - network.host

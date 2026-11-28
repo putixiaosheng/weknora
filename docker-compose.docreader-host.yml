@@ -1,0 +1,6 @@
+services:
+  docreader:
+    build:
+      network: host
+      entitlements:
+        - network.host
